@@ -1,97 +1,63 @@
-import { formatShort, formatTime, isOverdue, isToday } from '../services/dates'
-import { useTodosStore } from '../state/useTodosStore'
-
-const priorityStyles = {
-  high: 'bg-red-100 text-red-700 border border-red-200',
-  normal: 'bg-slate-100 text-slate-700 border border-slate-200',
-  low: 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+function formatDate(dateString) {
+  if (!dateString) return null
+  const date = new Date(dateString)
+  return new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' }).format(date)
 }
 
-export default function TodoItem({ todo, onEdit }) {
-  const { actions } = useTodosStore()
-  const dueLabel = todo.dueAt
-    ? formatShort(todo.dueAt, { includeTime: todo.hasTime })
-    : 'Kein Datum'
-  const overdue = todo.dueAt ? isOverdue(todo.dueAt) && !todo.completed : false
-
+export default function TodoItem({ todo, onToggle, onEdit, onDelete }) {
+  const dueLabel = formatDate(todo.dueDate)
   return (
-    <article
-      className={`flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md ${
-        todo.completed ? 'opacity-80' : ''
-      }`}
-    >
-      <div className="flex items-start gap-3">
-        <input
-          type="checkbox"
-          checked={todo.completed}
-          onChange={() => actions.toggleTodo(todo.id)}
-          className="mt-1 h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-2 focus:ring-indigo-500"
-          aria-label={`Aufgabe ${todo.title} abhaken`}
-        />
-        <div className="flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3
-              className={`text-lg font-semibold text-slate-800 ${
-                todo.completed ? 'line-through text-slate-400' : ''
-              }`}
-            >
+    <article className="group rounded-2xl border border-slate-800 bg-slate-900/40 p-4 transition hover:border-indigo-400">
+      <div className="flex items-start gap-4">
+        <button
+          type="button"
+          onClick={onToggle}
+          className={`mt-1 h-6 w-6 rounded-full border text-xs font-semibold transition focus-visible:outline-none ${
+            todo.completed
+              ? 'border-indigo-400 bg-indigo-500 text-white'
+              : 'border-slate-600 bg-slate-900 text-slate-200 hover:border-indigo-400'
+          }`}
+          aria-pressed={todo.completed}
+          aria-label={todo.completed ? 'Todo reaktivieren' : 'Todo abhaken'}
+        >
+          {todo.completed ? '✓' : ''}
+        </button>
+        <div className="flex-1 space-y-3">
+          <div>
+            <h3 className={`text-lg font-semibold ${todo.completed ? 'text-slate-400 line-through' : 'text-slate-50'}`}>
               {todo.title}
             </h3>
-            {todo.category && (
-              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-600">
-                {todo.category}
-              </span>
-            )}
-            <span
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                priorityStyles[todo.priority] ?? priorityStyles.normal
-              }`}
-            >
-              {todo.priority === 'high'
-                ? 'Hoch'
-                : todo.priority === 'low'
-                ? 'Niedrig'
-                : 'Normal'}
-            </span>
-            {overdue && (
-              <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-medium text-white">
-                Überfällig
-              </span>
-            )}
-            {todo.remindAt && !todo.completed && (
-              <span className="flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
-                🔔 {isToday(todo.remindAt) ? 'Heute' : formatTime(todo.remindAt)}
-              </span>
-            )}
+            {todo.description && <p className="text-sm text-slate-400">{todo.description}</p>}
           </div>
-          <p className="mt-1 text-sm text-slate-500">
-            Fällig: {dueLabel}
-          </p>
-          {todo.tags.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {todo.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"
-                >
-                  #{tag}
-                </span>
-              ))}
+          <dl className="flex flex-wrap gap-3 text-xs text-slate-400">
+            <div className="flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-1">
+              <dt className="font-medium text-slate-300">Kategorie</dt>
+              <dd>{todo.category}</dd>
             </div>
-          )}
+            {dueLabel && (
+              <div className="flex items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-3 py-1">
+                <dt className="font-medium text-slate-300">Fällig</dt>
+                <dd>{dueLabel}</dd>
+              </div>
+            )}
+            <div className="flex items-center gap-2 rounded-full border border-slate-800/80 bg-slate-900 px-3 py-1 text-slate-500">
+              <dt>Erstellt</dt>
+              <dd>{new Intl.DateTimeFormat('de-DE', { dateStyle: 'short' }).format(new Date(todo.createdAt))}</dd>
+            </div>
+          </dl>
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-col gap-2">
           <button
             type="button"
-            onClick={() => onEdit?.(todo)}
-            className="rounded-lg border border-slate-200 px-3 py-1 text-sm text-slate-600 hover:bg-slate-100"
+            onClick={onEdit}
+            className="rounded-full border border-slate-700 px-3 py-1 text-xs font-semibold text-slate-200 transition hover:border-indigo-400 hover:text-white"
           >
             Bearbeiten
           </button>
           <button
             type="button"
-            onClick={() => actions.deleteTodo(todo.id)}
-            className="rounded-lg border border-red-200 px-3 py-1 text-sm text-red-600 hover:bg-red-50"
+            onClick={onDelete}
+            className="rounded-full border border-rose-500 px-3 py-1 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20"
           >
             Löschen
           </button>
