@@ -1,23 +1,25 @@
+import EmptyState from './EmptyState'
 import TodoItem from './TodoItem'
-import { useTodosStore } from '../state/useTodosStore'
+import { useTodos } from '../state/TodosContext'
 
-export default function TodoList({ onEdit }) {
-  const {
-    state: { filteredTodos }
-  } = useTodosStore()
+export default function TodoList({ onEditTodo }) {
+  const { filteredTodos, state, toggleTodo, deleteTodo } = useTodos()
+  const hasTodos = state.todos.length > 0
 
   if (filteredTodos.length === 0) {
-    return (
-      <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
-        Keine passenden Aufgaben gefunden. Passe die Filter an oder leg eine neue Aufgabe an.
-      </div>
-    )
+    return <EmptyState hasTodos={hasTodos} />
   }
 
   return (
-    <div className="space-y-4" role="list">
+    <div className="space-y-4">
       {filteredTodos.map((todo) => (
-        <TodoItem key={todo.id} todo={todo} onEdit={onEdit} />
+        <TodoItem
+          key={todo.id}
+          todo={todo}
+          onToggle={() => toggleTodo(todo.id)}
+          onDelete={() => deleteTodo(todo.id)}
+          onEdit={() => onEditTodo?.(todo)}
+        />
       ))}
     </div>
   )
