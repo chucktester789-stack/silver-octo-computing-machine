@@ -1,12 +1,11 @@
 function Header() {
   return (
-    <header className="bg-white shadow-md">
-      <div className="container mx-auto px-4 py-6">
-        <h1 className="text-4xl font-bold text-blue-600">
-          📝 Meine Todo-App
-        </h1>
-        <p className="text-gray-600 mt-2">
-          Organisiere deine Aufgaben effizient
+    <header className="bg-gradient-to-r from-indigo-600 via-indigo-500 to-sky-500 text-white">
+      <div className="container mx-auto max-w-6xl px-4 py-10">
+        <h1 className="text-3xl font-bold">Organisiere deine Aufgaben smart</h1>
+        <p className="mt-3 max-w-2xl text-sm text-indigo-100">
+          Termine, Erinnerungen, Tags und Prioritäten – alles in einer fokussierten Todo-App.
+          Speichere lokal, plane vorausschauend und behalte Deadlines im Blick.
         </p>
       </div>
     </header>

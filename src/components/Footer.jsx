@@ -1,9 +1,8 @@
 function Footer() {
   return (
-    <footer className="bg-white mt-12 py-6 shadow-md">
-      <div className="container mx-auto px-4 text-center text-gray-600">
-        <p>© 2025 Meine Todo-App | Portfolio-Projekt Web Programmierung</p>
-        <p className="text-sm mt-2">Erstellt mit React & Tailwind CSS</p>
+    <footer className="border-t border-slate-200 bg-white">
+      <div className="container mx-auto max-w-6xl px-4 py-6 text-center text-sm text-slate-500">
+        <p>© {new Date().getFullYear()} Todo-Flow. Daten bleiben im Browser.</p>
       </div>
     </footer>
   )
