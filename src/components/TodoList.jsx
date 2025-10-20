@@ -1,28 +1,24 @@
 import TodoItem from './TodoItem'
+import { useTodosStore } from '../state/useTodosStore'
 
-function TodoList({ todos, onToggleTodo, onDeleteTodo }) {
-  if (todos.length === 0) {
+export default function TodoList({ onEdit }) {
+  const {
+    state: { filteredTodos }
+  } = useTodosStore()
+
+  if (filteredTodos.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-lg p-8 text-center">
-        <p className="text-gray-500 text-lg">
-          Keine Todos gefunden. Füge deine erste Aufgabe hinzu! 🚀
-        </p>
+      <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
+        Keine passenden Aufgaben gefunden. Passe die Filter an oder leg eine neue Aufgabe an.
       </div>
     )
   }
 
   return (
-    <div className="space-y-3">
-      {todos.map(todo => (
-        <TodoItem
-          key={todo.id}
-          todo={todo}
-          onToggle={onToggleTodo}
-          onDelete={onDeleteTodo}
-        />
+    <div className="space-y-4" role="list">
+      {filteredTodos.map((todo) => (
+        <TodoItem key={todo.id} todo={todo} onEdit={onEdit} />
       ))}
     </div>
   )
 }
-
-export default TodoList
